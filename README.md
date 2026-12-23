@@ -9,7 +9,7 @@
 ## Why it exists
 The [first version](https://github.com/aeroplein/Overengineering-Detector) scored a tech stack that you picked by hand, so the result was only as honest as the form. Trimly reads the repository instead.
 
-- **Evidence over scores.** Every verdict points to a file, a line and the surrounding code.
+- **Evidence over scores.** Where a package is used, the report shows the file, the line and the surrounding code.
 - **No AI in the verdicts.** Fixed rules, so the same code always gets the same answer.
 - **Nothing is executed.** The source is parsed, never run, and `npm install` is never called.
 - **Explained on first visit.** A landing page and a six-step tour, because the tool did not explain itself.
