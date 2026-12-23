@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trimly</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;600&display=swap">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+    <header>
+        <h1><button type="button" id="home" title="Giriş sayfasına dön">Trimly</button></h1>
+        <form id="form" novalidate>
+            <label for="url" class="sr">GitHub depo linki</label>
+            <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://github.com/sahip/depo" required>
+            <button type="submit">Analiz et</button>
+        </form>
+        <p id="status" role="status" aria-live="polite"></p>
+        <button type="button" id="guide">Rehber</button>
+    </header>
+
+    <div class="app">
+        <nav aria-label="Depo ve filtreler">
+            <section id="summary" hidden>
+                <h2 id="repo"></h2>
+                <div id="views" role="group" aria-label="Görünüm">
+                    <button type="button" class="filter" data-view="overview">Genel bakış</button>
+                    <button type="button" class="filter" data-view="report">Bağımlılıklar</button>
+                </div>
+                <dl id="meta"></dl>
+                <div id="tools">
+                <h3>Karar</h3>
+                <div id="filters" role="group" aria-label="Karara göre filtrele"></div>
+                <label for="search">Bağımlılık ara</label>
+                <input id="search" type="search" autocomplete="off">
+                </div>
+            </section>
+            <section>
+                <h3>Karar kuralları (ilk eşleşen)</h3>
+                <ol>
+                    <li><b>İncele:</b> içe aktarım yok, <code>scripts</code> içinde de geçmiyor.</li>
+                    <li><b>Çıkarılabilir:</b> tüm kullanımların Node'da karşılığı var.</li>
+                    <li><b>İncele:</b> benzeri hazır ama davranışı farklı.</li>
+                    <li><b>İncele:</b> adıyla alınan tek öğe, tek yerde kullanılıyor.</li>
+                    <li><b>Gerekli:</b> diğer her durum.</li>
+                </ol>
+            </section>
+            <section>
+                <h3>Kapsam</h3>
+                <p>Herkese açık depolar, kökteki <code>dependencies</code>. Monorepo desteklenmiyor. Depodaki kod çalıştırılmaz.</p>
+            </section>
+        </nav>
+
+        <main id="intro">
+            <div class="bar"><h2>Örnek depolar</h2></div>
+            <table>
+                <thead><tr><th>Depo</th><th>Ne için denenir</th><th><span class="sr">İşlem</span></th></tr></thead>
+                <tbody id="samples"></tbody>
+            </table>
+            <div id="recentBox" hidden>
+                <div class="bar"><h2>Son analizler</h2></div>
+                <table>
+                    <thead><tr><th>Depo</th><th>Sonuç</th><th><span class="sr">İşlem</span></th></tr></thead>
+                    <tbody id="recent"></tbody>
+                </table>
+            </div>
+            <div class="bar"><h2>Birebir karşılığı olanlar (Çıkarılabilir)</h2></div>
+            <table>
+                <thead><tr><th>Paket</th><th>Şimdiki kod</th><th>Yerine</th><th>En düşük Node</th></tr></thead>
+                <tbody id="exact"></tbody>
+            </table>
+            <div class="bar"><h2>Benzeri olanlar (İncele)</h2></div>
+            <table>
+                <thead><tr><th>Paket</th><th>Benzeri</th><th>Fark</th></tr></thead>
+                <tbody id="similar"></tbody>
+            </table>
+        </main>
+
+        <main id="overview" hidden>
+            <h2>Paketleriniz size neye mal oluyor?</h2>
+            <div id="tiles"></div>
+            <div class="pair">
+                <section class="card">
+                    <h3>Ağırlık ve kullanım</h3>
+                    <div id="chart"></div>
+                    <p id="chartNote" class="muted"></p>
+                    <p id="tip" class="muted" aria-live="polite">Ayrıntı için bir noktanın üzerine gelin, açmak için tıklayın.</p>
+                </section>
+                <section class="card">
+                    <h3>Önce bunlara bakın</h3>
+                    <ul id="insights"></ul>
+                </section>
+            </div>
+            <section class="card">
+                <table>
+                    <thead><tr><th>Bağımlılık</th><th>Getirdiği paket</th><th class="num">Boyut</th><th class="num">Dosya</th><th class="num">Kullanım</th></tr></thead>
+                    <tbody id="costs"></tbody>
+                </table>
+            </section>
+            <p class="muted">Boyut ve paket sayısı npm kayıtlarından hesaplanan tahmindir: kilit dosyası ve peer bağımlılıklar hesaba katılmaz. "+" işareti eksik veri olduğunu gösterir.</p>
+        </main>
+
+        <main id="report" hidden>
+            <p id="warning" class="warning" hidden></p>
+            <p id="skipped" class="warning" hidden></p>
+            <table id="deps">
+                <thead><tr><th>Bağımlılık</th><th>Sürüm</th><th class="num">Dosya</th><th class="num">Kullanım</th><th>Gerekçe ya da konum</th><th>Karar</th></tr></thead>
+                <tbody id="items"></tbody>
+            </table>
+            <p id="none" hidden>Bu filtreye uyan bağımlılık yok.</p>
+        </main>
+
+        <aside id="detail" aria-live="polite" hidden></aside>
+    </div>
+    <div id="landing" hidden>
+        <nav class="land-nav" aria-label="Tanıtım">
+            <b><svg class="mark-logo" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6"/><path d="M6 8h12M12 8v10"/></svg>Trimly</b>
+            <a href="#land-features">Özellikler</a>
+            <a href="#land-product">Ürün</a>
+            <a href="#land-price">Fiyat</a>
+            <a href="#land-limits">Sorular</a>
+            <button type="button" id="navStart" class="cta">Projeni analiz et</button>
+        </nav>
+
+        <section class="hero">
+            <div class="hero-copy">
+                <h2 id="landTitle" tabindex="-1">Projen gereğinden ağır mı?</h2>
+                <p>GitHub linkini ver. Trimly hangi paketi çıkarabileceğini kodundaki satırla kanıtlasın.</p>
+                <div class="hero-actions">
+                    <button type="button" id="enter" class="cta">Projeni analiz et</button>
+                    <button type="button" id="howto" class="ghost">Turu başlat</button>
+                </div>
+                <small>Üyelik ve kurulum yok. Depodaki kod çalıştırılmaz.</small>
+            </div>
+            <div class="demo" id="demo">
+                <div class="demo-bar">
+                    <code>sindresorhus/np · package.json</code>
+                    <button type="button" id="replay">Tekrar oynat</button>
+                </div>
+                <div class="demo-code">
+                    <code class="brace">"dependencies": {</code>
+                    <ul>
+                        <li data-verdict="review"><code>"chalk": "^6.0.1"</code><span class="chip review">İncele</span></li>
+                        <li data-verdict="required"><code>"cli-truncate": "^6.1.1"</code><span class="chip required">Gerekli</span></li>
+                        <li data-verdict="review"><code>"del": "^8.0.1"</code><span class="chip review">İncele</span></li>
+                        <li data-verdict="review"><code>"escape-goat": "^4.0.0"</code><span class="chip review">İncele</span></li>
+                        <li data-verdict="required"><code>"execa": "^10.0.1"</code><span class="chip required">Gerekli</span></li>
+                        <li data-verdict="removable"><code>"strip-ansi": "^7.2.0"</code><span class="chip removable">Çıkarılabilir</span></li>
+                        <li data-verdict="required"><code>"semver": "^7.8.5"</code><span class="chip required">Gerekli</span></li>
+                    </ul>
+                    <code class="brace">  … 28 paket daha }</code>
+                </div>
+                <div class="demo-proof">
+                    <p><code>source/task-list/renderers.js:22</code></p>
+                    <pre class="was">const getPlainLines = text => stripAnsi(text)</pre>
+                    <pre class="now">const getPlainLines = text => util.stripVTControlCharacters(text)</pre>
+                    <p>Node.js bunu kendisi yapıyor. 9 dosyada 13 kullanım.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="land-features">
+            <h3>Paket temizliği için gereken her şey</h3>
+            <ul>
+                <li><b>Satır satır kanıt</b><span>Her kararın yanında dosya adı, satır numarası ve çevresindeki kod.</span></li>
+                <li><b>Yerine yazacağın kod</b><span>Node.js aynı işi yapıyorsa karşılığını kopyalayabileceğin şekilde gösterir.</span></li>
+                <li><b>Gerçek ağırlık</b><span>Dolaylı bağımlılıklarla birlikte paket sayısı ve kurulum boyutu.</span></li>
+                <li><b>Ağırlık ve kullanım grafiği</b><span>Büyük ama az kullanılan paketler bir bakışta ayrışır.</span></li>
+                <li><b>Filtre ve arama</b><span>Yalnızca çıkarılabilir ya da incelenecek olanlara odaklan.</span></li>
+                <li><b>Alt klasör analizi</b><span>Deponun tamamını değil, tek bir klasörünü de incele.</span></li>
+            </ul>
+        </section>
+
+        <section class="weight" id="land-weight">
+            <div>
+                <h3><span id="countDirect">35</span> paket eklendi,<br><span id="countTotal">237</span>'den fazlası kuruldu.</h3>
+                <p>Her paket yanında başkalarını getirir. Aşağıdaki her kare, sindresorhus/np projesine kurulan bir paket.</p>
+                <p class="key"><i class="own"></i>Doğrudan eklenen <i class="pulled"></i>Peşinden gelen</p>
+            </div>
+            <div id="field" role="img" aria-label="35 doğrudan paket, toplamda en az 237 pakete dönüşüyor"></div>
+        </section>
+
+        <section class="product" id="land-product">
+            <h3>Raporu açtığında nereye bakacağını bilirsin</h3>
+            <p>Ne kadar yer kapladığı, en ağır paket ve önce uğraşman gerekenler tek ekranda.</p>
+            <img src="preview.jpg" width="1920" height="1200" loading="lazy" alt="Trimly genel bakış ekranı: paket sayısı, kurulum boyutu, grafik ve öncelikli bulgular">
+            <dl class="verdict-rules">
+                <div><dt><span class="chip removable">Çıkarılabilir</span></dt><dd>Node.js aynı işi yapıyor. Yerine yazacağın kod gösterilir.</dd></div>
+                <div><dt><span class="chip review">İncele</span></dt><dd>Belki gereksiz. Neden şüphelendiğimiz yazar, karar senin.</dd></div>
+                <div><dt><span class="chip">Gerekli</span></dt><dd>Çıkarman için bir sebep bulunamadı.</dd></div>
+            </dl>
+        </section>
+
+        <section class="price" id="land-price">
+            <h3>Tek plan: ücretsiz</h3>
+            <div class="plan">
+                <p class="amount">0 ₺</p>
+                <ul>
+                    <li>Herkese açık depolar</li>
+                    <li>Üyelik ve kurulum yok</li>
+                    <li>Dakikada 10 analize kadar</li>
+                </ul>
+                <button type="button" id="priceStart" class="cta">Ücretsiz analiz et</button>
+            </div>
+        </section>
+
+        <section class="faq" id="land-limits">
+            <h3>Kullanmadan önce</h3>
+            <details><summary>Yapay zekâ mı kullanıyor?</summary><p>Hayır. Kararlar sabit kurallardan gelir, aynı kod aynı sonucu alır.</p></details>
+            <details><summary>Kodumu değiştiriyor mu?</summary><p>Hayır. Yalnızca rapor verir ve depodaki kodu çalıştırmaz.</p></details>
+            <details><summary>Neleri incelemiyor?</summary><p>Özel depoları, monorepo'ları ve geliştirme bağımlılıklarını (devDependencies). Mimariyi de değerlendirmez.</p></details>
+        </section>
+
+        <section class="closing">
+            <h3>Projende ne taşıdığını gör.</h3>
+            <button type="button" id="endStart" class="cta">Projeni analiz et</button>
+        </section>
+        <footer class="land-foot"><span>Trimly</span><span>Kararlar sabit kurallardan gelir. Depodaki kod çalıştırılmaz.</span></footer>
+    </div>
+    <dialog id="tour" aria-labelledby="tourCount" aria-describedby="tourText">
+        <div id="spot"></div>
+        <div id="tourBox">
+            <p id="tourCount"></p>
+            <p id="tourText" aria-live="polite"></p>
+            <div class="actions">
+                <button type="button" id="tourClose">Kapat</button>
+                <button type="button" id="tourBack">Geri</button>
+                <button type="button" id="tourNext" class="primary">İleri</button>
+            </div>
+        </div>
+    </dialog>
+    <script src="app.js"></script>
+    <script src="tour.js"></script>
+    <script src="landing.js"></script>
+</body>
+</html>
