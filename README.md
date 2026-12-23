@@ -2,7 +2,7 @@
 
 **Is your project heavier than it needs to be?** Paste a public GitHub link and Trimly shows which npm dependencies you could remove, with the line of code that proves it.
 
-**Live:** https://depo-analizi-owev.onrender.com (free hosting, the first visit can take about a minute). The interface is in Turkish.
+**Live:** https://trimly-5gwt.onrender.com (free hosting, the first visit can take about a minute). The interface is in Turkish.
 
 ![Trimly overview screen](public/preview.jpg)
 

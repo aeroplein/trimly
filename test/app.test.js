@@ -75,3 +75,12 @@ test("landing and tour files are served", async () => {
     for (const asset of ["/preview.jpg", "/landing.css"]) assert.ok((await get(asset)).length > 0, asset);
     server.close();
 });
+
+// An unclosed block silently moves every later rule inside it.
+test("stylesheets have balanced braces", async () => {
+    const { readFile } = await import("node:fs/promises");
+    for (const file of ["styles.css", "landing.css"]) {
+        const css = await readFile(new URL(`../public/${file}`, import.meta.url), "utf8");
+        assert.equal(css.split("{").length, css.split("}").length, file);
+    }
+});
