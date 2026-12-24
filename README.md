@@ -18,6 +18,8 @@ It looks at the root `package.json` of public JavaScript and TypeScript reposito
 
 Built with Node.js, Express, Babel's parser and plain HTML, CSS and JavaScript. No database.
 
+Scope, use cases and diagrams: [requirements document](docs/REQUIREMENTS.md) (in Turkish).
+
 ## Çalıştırma
 Node.js 22 ve üstü. `npm install && npm start`, sonra http://localhost:3002. Testler: `npm test`.
 
