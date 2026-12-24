@@ -109,8 +109,10 @@ Kullanan kitle kodda yazmıyor, özelliklerden çıkarıldı.
 | İndirilen arşiv | 20 MB |
 | Açılmış hâli | 100 MB |
 | Okunan dosya | 2.000 |
+| Okunan kaynak kodun toplamı | 30 MB |
 | Tek dosya | 1 MB, büyükse okunmaz ve raporda listelenir |
 | İndirme süresi | 30 saniye |
+| Analiz süresi | 30 saniye, 256 MB bellek |
 | npm sorguları | 20 saniye, en fazla 800 paket |
 | İstek sayısı | Ziyaretçi başına dakikada 10, toplamda 60 |
 | Aynı anda analiz | 2 |
@@ -174,6 +176,7 @@ flowchart LR
 | `package.json` yok ya da bozuk | 422, nedeni açıklanır |
 | Monorepo | 422 "…henüz desteklenmiyor." |
 | Çok fazla istek | 429 "Bir dakika sonra tekrar deneyin." |
+| Analiz 30 saniyede bitmiyor | 504 "Bu depo süre sınırı içinde analiz edilemedi…" |
 | Aynı anda 2 analiz sürüyor | 503 "Sunucu şu an meşgul…" |
 | GitHub cevap vermiyor / geç kalıyor | 502 / 504 |
 | npm cevap vermiyor | Rapor yine gelir, boyutlar "bilinmiyor" görünür |
@@ -273,7 +276,7 @@ flowchart TB
     subgraph N["Node.js 22 / Express 5 (port 3002)"]
         APP["app.js<br/>adresler, istek sınırı, hata cevapları"]
         FR["fetchRepo.js<br/>link kontrolü, indirme, arşiv okuma"]
-        AN["analyze.js<br/>raporu birleştirir"]
+        AN["analyze.js<br/>raporu birleştirir<br/>(ayrı iş parçacığında)"]
         SC["scanImports.js<br/>kodda paket kullanımını bulur"]
         RU["rules.js<br/>karar verir"]
         RE["replacements.js<br/>20 paketlik kural listesi"]

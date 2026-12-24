@@ -1,7 +1,7 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { analyze } from "./analyze.js";
+import { analyzeInWorker } from "./analyzeInWorker.js";
 import { insights } from "./insights.js";
 import { measure as measureTree } from "./measure.js";
 import { AppError } from "./errors.js";
@@ -10,7 +10,7 @@ import { alternatives, replacements } from "./replacements.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../public");
 
-export function createApp({ fetchRepo = download, measure = measureTree, rateLimit = 10, totalLimit = 60, maxActive = 2, trustProxy = false } = {}) {
+export function createApp({ fetchRepo = download, measure = measureTree, analyze = analyzeInWorker, rateLimit = 10, totalLimit = 60, maxActive = 2, trustProxy = false } = {}) {
     const app = express();
     const hits = new Map();
     const cache = new Map();
@@ -53,7 +53,7 @@ export function createApp({ fetchRepo = download, measure = measureTree, rateLim
         if (active >= maxActive) throw new AppError("BUSY", 503, "Sunucu şu an meşgul. Birkaç saniye sonra tekrar deneyin.");
         active++;
         try {
-            const { dependencies, ...report } = analyze(await fetchRepo(location), location.dir);
+            const { dependencies, ...report } = await analyze(await fetchRepo(location), location.dir);
             const { weights, totals } = await measure(dependencies, { cache });
             const items = report.items.map(item => ({ ...item, weight: weights[item.name] ?? null }));
             const name = `${location.owner}/${location.repo}${location.dir ? ` (${location.dir})` : ""}`;

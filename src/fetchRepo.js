@@ -1,11 +1,15 @@
 import zlib from "node:zlib";
+import { promisify } from "node:util";
 import { entries } from "tar";
 import { AppError } from "./errors.js";
+
+const gunzip = promisify(zlib.gunzip);
 
 export const LIMITS = {
     archive: 20 * 1024 * 1024,
     unpacked: 100 * 1024 * 1024,
     files: 2000,
+    source: 30 * 1024 * 1024,
     file: 1024 * 1024,
     timeout: 30_000
 };
@@ -57,13 +61,17 @@ async function download(url, fetchImpl, limits) {
 
 // Reads the archive in memory: nothing from the repository is written to disk or executed.
 async function readEntries(buffer, limits) {
-    const tarBytes = zlib.gunzipSync(buffer, { maxOutputLength: limits.unpacked });
+    const tarBytes = await gunzip(buffer, { maxOutputLength: limits.unpacked });
     const files = [];
+    let total = 0;
     for await (const entry of entries(tarBytes, { strict: true })) {
         const path = entry.path.split("/").slice(1).join("/");
         if (entry.type !== "File" || SKIPPED.test(path) || !WANTED.test(path)) continue;
         if (files.length >= limits.files) throw tooLarge();
-        files.push({ path, text: entry.size > limits.file ? null : await entry.text() });
+        const oversized = entry.size > limits.file;
+        if (!oversized) total += entry.size;
+        if (total > limits.source) throw tooLarge();
+        files.push({ path, text: oversized ? null : await entry.text() });
     }
     return files;
 }

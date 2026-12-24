@@ -47,15 +47,16 @@ The project follows its own advice: it has four runtime dependencies.
 - **Fixed rules, no AI.** The same code always gets the same verdict, and the rules are listed below.
 - **Careful by design.** A package is "removable" only if every use matches a known replacement and the Node.js version declared by the project supports it. If none is declared, the report names the version you need. If an unreadable file might use the package, it is not called removable.
 - **Install size without installing.** The dependency tree is built from npm registry data. Shared packages are counted once in the total, and circular dependencies are handled.
-- **Protected against heavy use.** Requests, parallel analyses, download size, file count and time are all limited.
+- **Protected against heavy use.** Requests, parallel analyses, download size, file count and time are all limited. The analysis runs in a separate thread, so a hostile repository cannot freeze the site for other visitors.
 
 | Limit | Value |
 |---|---|
 | Analyses per visitor | 10 per minute |
 | Analyses in total | 60 per minute, 2 at the same time |
 | Archive size | 20 MB compressed, 100 MB unpacked |
-| Files read | 2,000 per repository, up to 1 MB each |
+| Files read | 2,000 per repository, up to 1 MB each and 30 MB in total |
 | Download time | 30 seconds |
+| Analysis | 30 seconds and 256 MB of memory |
 | Packages measured | 800 per report |
 
 ## Decision rules
@@ -109,7 +110,7 @@ Open http://localhost:3002. Set `PORT` to use a different port.
 npm test
 ```
 
-48 tests cover link checks, archive limits, import scanning, decision rules, size measurement and the API. They also run in every Render build, so a failing test stops the release.
+51 tests cover link checks, archive limits, import scanning, decision rules, size measurement and the API. They also run in every Render build, so a failing test stops the release.
 
 ## Deployment
 

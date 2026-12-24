@@ -43,7 +43,7 @@ test("reads source files only and strips the root folder", async () => {
     assert.deepEqual(files.map(f => f.path).sort(), ["a.js", "package.json"]);
 });
 test("limits", async () => {
-    for (const limits of [{ archive: 10 }, { unpacked: 1 }, { files: 1 }]) {
+    for (const limits of [{ archive: 10 }, { unpacked: 1 }, { files: 1 }, { source: 1 }]) {
         await assert.rejects(fetchRepo(repo, { fetchImpl: serve(await archive()), limits: { ...LIMITS, ...limits } }), { code: "TOO_LARGE" });
     }
 });
