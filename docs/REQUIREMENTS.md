@@ -304,7 +304,7 @@ flowchart TB
 | Kod okuma | `@babel/parser` |
 | Arşiv / sürüm | `tar`, `semver` |
 | Test | Node'un kendi test aracı |
-| Yayın | Render ücretsiz web servisi (`render.yaml`). `main`'e gönderilen her değişiklik testlerden sonra yayınlanacak şekilde ayarlı |
+| Yayın | Render ücretsiz web servisi (`render.yaml`). ⚠️ `main`'e gönderilen değişiklik otomatik yayınlanmıyor (24 Aralık 2026'da denendi), Render'da GitHub bağlantısı gerekiyor. Şimdilik **Manual Deploy** kullanılır |
 
 Yalnızca 4 paketi doğrudan kullanır. Gereksiz paket arayan bir araç için bu tutarlı bir tercih.
 
