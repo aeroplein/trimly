@@ -1,7 +1,7 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { analyzeInWorker } from "./analyzeInWorker.js";
+import { createAnalyzer } from "./analyzeInWorker.js";
 import { insights } from "./insights.js";
 import { measure as measureTree } from "./measure.js";
 import { AppError } from "./errors.js";
@@ -10,7 +10,7 @@ import { alternatives, replacements } from "./replacements.js";
 
 const publicDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../public");
 
-export function createApp({ fetchRepo = download, measure = measureTree, analyze = analyzeInWorker, rateLimit = 10, totalLimit = 60, maxActive = 2, trustProxy = false } = {}) {
+export function createApp({ fetchRepo = download, measure = measureTree, analyze = createAnalyzer(), rateLimit = 10, totalLimit = 60, maxActive = 2, trustProxy = false } = {}) {
     const app = express();
     const hits = new Map();
     const cache = new Map();

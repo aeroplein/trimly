@@ -56,7 +56,7 @@ The project follows its own advice: it has four runtime dependencies.
 | Archive size | 20 MB compressed, 100 MB unpacked |
 | Files read | 2,000 per repository, up to 1 MB each and 30 MB in total |
 | Download time | 30 seconds |
-| Analysis | 30 seconds and 256 MB of memory |
+| Analysis | 60 seconds and 256 MB of memory |
 | Packages measured | 800 per report |
 
 ## Decision rules
@@ -110,7 +110,7 @@ Open http://localhost:3002. Set `PORT` to use a different port.
 npm test
 ```
 
-51 tests cover link checks, archive limits, import scanning, decision rules, size measurement and the API. They also run in every Render build, so a failing test stops the release.
+52 tests cover link checks, archive limits, import scanning, decision rules, size measurement and the API. They also run in every Render build, so a failing test stops the release.
 
 ## Deployment
 

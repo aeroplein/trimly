@@ -112,7 +112,7 @@ Kullanan kitle kodda yazmıyor, özelliklerden çıkarıldı.
 | Okunan kaynak kodun toplamı | 30 MB |
 | Tek dosya | 1 MB, büyükse okunmaz ve raporda listelenir |
 | İndirme süresi | 30 saniye |
-| Analiz süresi | 30 saniye, 256 MB bellek |
+| Analiz süresi | 60 saniye, 256 MB bellek |
 | npm sorguları | 20 saniye, en fazla 800 paket |
 | İstek sayısı | Ziyaretçi başına dakikada 10, toplamda 60 |
 | Aynı anda analiz | 2 |
@@ -176,7 +176,7 @@ flowchart LR
 | `package.json` yok ya da bozuk | 422, nedeni açıklanır |
 | Monorepo | 422 "…henüz desteklenmiyor." |
 | Çok fazla istek | 429 "Bir dakika sonra tekrar deneyin." |
-| Analiz 30 saniyede bitmiyor | 504 "Bu depo süre sınırı içinde analiz edilemedi…" |
+| Analiz 60 saniyede bitmiyor | 504 "Bu depo süre sınırı içinde analiz edilemedi…" |
 | Aynı anda 2 analiz sürüyor | 503 "Sunucu şu an meşgul…" |
 | GitHub cevap vermiyor / geç kalıyor | 502 / 504 |
 | npm cevap vermiyor | Rapor yine gelir, boyutlar "bilinmiyor" görünür |
